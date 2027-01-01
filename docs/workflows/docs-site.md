@@ -43,7 +43,7 @@ Open the URL MkDocs prints (default **http://127.0.0.1:8000/**). Output of a bui
 | Generated output | **`site/`** (do not commit) |
 | CI workflow | **`.github/workflows/docs.yml`** |
 
-**Publication nav (v0.2.5):** The **`Publication & reports (v0.2.5)`** sidebar block orders: **E2E checklist** → **tracking v0.2.5** (merge order) → **benchmark campaigns** (pack / `compare-packs` / `compare`) → **campaign walkthrough** → **reporting pipeline** (`alwm report` / matrices) → **verification** (`just ci`, `validate-artifacts`) → **longitudinal** → **v0.2.4 publication audit** → **examples index** (`docs/examples/README.md` → repo `examples/`). **Roadmap theme** for v0.2.5 lives under **Roadmap & milestones** only (not duplicated here). **`tracking/v0.2.5-campaign.md`** appears **only** under **Publication & reports** (not again under **Tracking**, to avoid two sidebar hits for the same URL).
+**Publication nav (v0.2.5):** The **`Publication & reports (v0.2.5)`** sidebar block orders: **compare benchmark runs** (problem-first reader entry) → **E2E checklist** → **tracking v0.2.5** (merge order) → **benchmark campaigns** (pack / `compare-packs` / `compare`) → **campaign walkthrough** → **reporting pipeline** (`alwm report` / matrices) → **verification** (`just ci`, `validate-artifacts`) → **longitudinal** → **v0.2.4 publication audit** → **examples index** (`docs/examples/README.md` → repo `examples/`). **Audits** and **Architecture** remain separate top-level nav tabs (contributor / audit paths). **Roadmap theme** for v0.2.5 lives under **Roadmap & milestones** only (not duplicated here). **`tracking/v0.2.5-campaign.md`** appears **only** under **Publication & reports** (not again under **Tracking**, to avoid two sidebar hits for the same URL).
 
 ---
 
@@ -135,7 +135,7 @@ This section records what was learned when implementing and running MkDocs in th
 
 ## Relation to publication workflows
 
-- **Operator checklist:** [Campaign result pack publication](campaign-result-pack-publication.md)
+- **Operator checklist:** [Campaign result pack publication](campaign-result-pack-publication.md) — includes **PDF** (**§6**, **`reports/campaign-publication.pdf`**)
 - **CLI / artifacts:** [Benchmark campaigns](benchmark-campaigns.md)
 - **Matrix / `alwm report` (non-campaign):** [Reporting](reporting.md)
 - **CI vs drift vs one-off validation:** [Verification](verification.md) — layers **A** (`alwm validate`), **B** (`validate-artifacts`), **C** (`just ci`)

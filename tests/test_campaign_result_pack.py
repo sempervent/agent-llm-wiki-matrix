@@ -12,6 +12,7 @@ from agent_llm_wiki_matrix.benchmark.campaign_result_pack import (
     compute_pack_identity_fingerprint,
     validate_campaign_result_pack_directory,
 )
+from agent_llm_wiki_matrix.models import CampaignPublicationPdfV1
 
 _REPO = Path(__file__).resolve().parents[1]
 _MINIMAL_CAMPAIGN = _REPO / "examples" / "campaign_runs" / "minimal_offline"
@@ -111,6 +112,101 @@ def test_pack_check_strict_flags_manifest_depth(minimal_campaign_dir: Path, tmp_
     assert loose.warnings
     strict = validate_campaign_result_pack_directory(pack_dir, strict_portability=True)
     assert not strict.ok(strict_portability=True)
+
+
+def test_pack_records_publication_pdf_when_present(
+    minimal_campaign_dir: Path,
+    tmp_path: Path,
+) -> None:
+    reports = minimal_campaign_dir / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "campaign-publication.pdf").write_bytes(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    pack_dir = tmp_path / "pack-pub"
+    pack = assemble_campaign_result_pack(
+        campaign_dir=minimal_campaign_dir,
+        pack_dir=pack_dir,
+        pack_id="with-pdf",
+        created_at="2026-04-18T12:00:00Z",
+    )
+    assert pack.artifacts.campaign_publication_pdf == "reports/campaign-publication.pdf"
+    assert pack.artifacts.campaign_publication_pdf_manifest is None
+    assert (pack_dir / "reports" / "campaign-publication.pdf").is_file()
+    assert "publication_pdf" in (pack.optional_layers_present or [])
+    chk = validate_campaign_result_pack_directory(pack_dir)
+    assert chk.ok(strict_portability=False)
+
+
+def test_pack_records_publication_pdf_manifest_with_pdf(
+    minimal_campaign_dir: Path,
+    tmp_path: Path,
+) -> None:
+    reports = minimal_campaign_dir / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "campaign-publication.pdf").write_bytes(b"%PDF-1.4\n")
+    man = CampaignPublicationPdfV1(
+        generated_at="2026-01-01T00:00:00Z",
+        alwm_version="0.0.0-test",
+        input_kind="campaign_result_pack",
+        input_root=".",
+        pdf_file="reports/campaign-publication.pdf",
+        manifest_file="reports/campaign-publication-pdf.json",
+        markdown_sources=["campaign-summary.md"],
+        json_sources=[],
+        combined_markdown_sha256="sha256:" + "a" * 64,
+    )
+    (reports / "campaign-publication-pdf.json").write_text(
+        man.model_dump_json(),
+        encoding="utf-8",
+    )
+    pack_dir = tmp_path / "pack-pubm"
+    pack = assemble_campaign_result_pack(
+        campaign_dir=minimal_campaign_dir,
+        pack_dir=pack_dir,
+        pack_id="with-pdf-man",
+        created_at="2026-04-18T12:00:00Z",
+    )
+    assert (
+        pack.artifacts.campaign_publication_pdf_manifest == "reports/campaign-publication-pdf.json"
+    )
+    chk = validate_campaign_result_pack_directory(pack_dir)
+    assert chk.ok(strict_portability=False)
+    load_artifact_file(
+        pack_dir / "reports" / "campaign-publication-pdf.json",
+        "campaign_publication_pdf",
+    )
+
+
+def test_pack_check_fails_when_publication_manifest_pdf_mismatch(
+    minimal_campaign_dir: Path,
+    tmp_path: Path,
+) -> None:
+    reports = minimal_campaign_dir / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "campaign-publication.pdf").write_bytes(b"%PDF-1.4\n")
+    man = CampaignPublicationPdfV1(
+        generated_at="2026-01-01T00:00:00Z",
+        alwm_version="0.0.0-test",
+        input_kind="campaign_result_pack",
+        input_root=".",
+        pdf_file="reports/wrong-name.pdf",
+        manifest_file="reports/campaign-publication-pdf.json",
+        markdown_sources=["campaign-summary.md"],
+        json_sources=[],
+        combined_markdown_sha256="sha256:" + "b" * 64,
+    )
+    (reports / "campaign-publication-pdf.json").write_text(
+        man.model_dump_json(),
+        encoding="utf-8",
+    )
+    pack_dir = tmp_path / "pack-bad"
+    assemble_campaign_result_pack(
+        campaign_dir=minimal_campaign_dir,
+        pack_dir=pack_dir,
+        pack_id="bad-man",
+        created_at="2026-04-18T12:00:00Z",
+    )
+    chk = validate_campaign_result_pack_directory(pack_dir)
+    assert chk.errors
 
 
 def test_pack_records_dry_run_artifact_when_present(

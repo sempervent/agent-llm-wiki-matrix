@@ -1,0 +1,24 @@
+{
+  "alwm_version": "0.2.5",
+  "combined_markdown_sha256": "sha256:83718b3d4f479e32364d0a1e6842f0d1d29fc9364a5bb48abecfec270b865ed8",
+  "generated_at": "2026-04-18T02:17:01Z",
+  "generator": "alwm_benchmark_campaign_pdf",
+  "input_kind": "campaign_result_pack",
+  "input_root": "examples/campaign_result_packs/minimal_offline",
+  "json_sources": [
+    "campaign-result-pack.json",
+    "manifest.json",
+    "campaign-summary.json",
+    "campaign-semantic-summary.json",
+    "reports/campaign-analysis.json"
+  ],
+  "manifest_file": "reports/campaign-publication-pdf.json",
+  "markdown_sources": [
+    "campaign-summary.md",
+    "campaign-semantic-summary.md",
+    "reports/campaign-report.md"
+  ],
+  "notes": "fpdf2 HTML renderer; Unicode punctuation folded toward Windows-1252 for core fonts. Wide tables may paginate awkwardly; Markdown stays canonical.",
+  "pdf_file": "reports/campaign-publication.pdf",
+  "schema_version": 1
+}

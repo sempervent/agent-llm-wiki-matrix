@@ -112,11 +112,13 @@ uv run alwm benchmark longitudinal \
 
 ## Result packs (publishing and comparison)
 
-**End-to-end publication workflow** (run campaign, validate, pack, compare, interpret, publish): **[campaign-result-pack-publication.md](campaign-result-pack-publication.md)** — single checklist with committed example paths; this section remains the **detailed CLI and output reference**.
+**End-to-end publication workflow** (run campaign, validate, pack, compare, **optional PDF**, interpret, publish): **[campaign-result-pack-publication.md](campaign-result-pack-publication.md)** — single checklist with committed example paths and **§6** (**`alwm benchmark campaign pdf`** → **`reports/campaign-publication.pdf`** + provenance JSON; Pandoc remains an optional alternative); this section remains the **detailed CLI and output reference**.
 
-A **campaign result pack** is the **canonical outward-facing bundle** for a completed campaign: a **git-friendly** directory that copies the important parts of a finished campaign tree—**campaign manifest**, **summaries**, **semantic summary** (when present), **comparative report** + **analysis JSON** (when present), optional **`campaign-dry-run.json`** (plan-only campaigns), and **selected member runs** (full trees by default). The pack root adds **`campaign-result-pack.json`** (kind **`campaign_result_pack`**) and **`INDEX.md`**. The JSON records optional layer paths (for example **`campaign_dry_run_json`**) plus derived **`membership_scope`** (**`all_runs`** / **`subset`** / **`unknown`**) and **`optional_layers_present`** (semantic / comparative / analysis / dry-run). **`INDEX.md`** targets **cold reviewers**: **For reviewers (read this first)** (what the bundle is, reading order), **Scope of this bundle**, **What is included**, **Publish-ready checklist**, provenance, fingerprints, and validation commands—without repeating the old wide **Bundle completeness** grid.
+A **campaign result pack** is the **canonical outward-facing bundle** for a completed campaign: a **git-friendly** directory that copies the important parts of a finished campaign tree—**campaign manifest**, **summaries**, **semantic summary** (when present), **comparative report** + **analysis JSON** (when present), optional **publication PDF** + provenance JSON under **`reports/`** (when present; **`alwm benchmark campaign pdf`**), optional **`campaign-dry-run.json`** (plan-only campaigns), and **selected member runs** (full trees by default). The pack root adds **`campaign-result-pack.json`** (kind **`campaign_result_pack`**) and **`INDEX.md`**. The JSON records optional layer paths (for example **`campaign_dry_run_json`**, **`campaign_publication_pdf`**) plus derived **`membership_scope`** (**`all_runs`** / **`subset`** / **`unknown`**) and **`optional_layers_present`** (semantic / comparative / analysis / dry-run / **`publication_pdf`**). **`INDEX.md`** targets **cold reviewers**: **For reviewers (read this first)** (what the bundle is, reading order), **Scope of this bundle**, **What is included**, **Publish-ready checklist**, provenance, fingerprints, and validation commands—without repeating the old wide **Bundle completeness** grid.
 
 **What to publish:** the **pack directory**, not only the raw **`examples/campaign_runs/…`** output. The pack is what you **cite, archive, or attach**; it includes **`pack_identity_fingerprint`** and a consistent **artifact inventory** for reviewers.
+
+**Publication PDF:** **`alwm benchmark campaign pdf <dir>`** writes **`reports/campaign-publication.pdf`** and **`reports/campaign-publication-pdf.json`** (kind **`campaign_publication_pdf`**) from existing **`campaign-summary.md`**, optional semantic + comparative Markdown—see **[campaign-publication-pdf.md](campaign-publication-pdf.md)**. Use **`--update-pack-manifest`** on a pack to record paths in **`campaign-result-pack.json`**. **Pandoc** (or other tools) remain valid for custom layout; Markdown stays canonical.
 
 **Completeness (what “done” usually means):**
 
@@ -125,7 +127,7 @@ A **campaign result pack** is the **canonical outward-facing bundle** for a comp
 | Pack JSON valid | `alwm validate …/campaign-result-pack.json campaign_result_pack` |
 | Campaign manifest valid | `alwm validate …/manifest.json campaign_manifest` |
 | Campaign summary valid | `alwm validate …/campaign-summary.json campaign_summary` |
-| Optional layers | When semantic files exist: `alwm validate …/campaign-semantic-summary.json campaign_semantic_summary`; confirm **`optional_layers_present`** / **What is included** in **`INDEX.md`** matches expectations |
+| Optional layers | When semantic files exist: `alwm validate …/campaign-semantic-summary.json campaign_semantic_summary`; when a publication PDF manifest is listed: `alwm validate …/reports/campaign-publication-pdf.json campaign_publication_pdf`; confirm **`optional_layers_present`** / **What is included** in **`INDEX.md`** matches expectations |
 | On-disk layout matches manifest | `alwm benchmark campaign pack-check <pack_dir>` (`--strict` for stricter CI) |
 | No accidental absolute paths | `source_campaign_dir` absent unless you used `--record-source-abspath` on purpose |
 | Member trees sufficient for your audience | `member_depth: full` in pack JSON unless reviewers only need manifests |
@@ -161,6 +163,12 @@ Completeness and portability (paths on disk, manifest/summary ``campaign_id`` co
 ```bash
 uv run alwm benchmark campaign pack-check /tmp/campaign-pack
 uv run alwm benchmark campaign pack-check /tmp/campaign-pack --strict
+```
+
+**Publication PDF (CLI):**
+
+```bash
+uv run alwm benchmark campaign pdf examples/campaign_result_packs/minimal_offline --update-pack-manifest
 ```
 
 **Comparing two packs (CLI):** emit **`pack-compare.json`** (kind **`campaign_result_pack_comparison`**) and **`pack-compare-report.md`**. Report order: **`## At a glance`** (non-causal summary from JSON **`reader_interpretation`** — no duplicate instability/browser/FT prose), **`## Member run overlap`**, identity and artifact tables, then **`## Analysis deltas`** (pooled means; instability collapsed when all zeros; **FT-\*** split into *With movement* vs *No movement*; compact **browser evidence** subsection; semantic Δ), then portability. Optional **`reader_interpretation`** in JSON keeps full narrative strings for tooling. Use **`--repo-root .`** (from the repo root) for git-friendly relative paths.

@@ -840,6 +840,47 @@ class CampaignSummaryV1(BaseModel):
     runs: list[dict[str, object]] = Field(default_factory=list)
 
 
+class CampaignPublicationPdfV1(BaseModel):
+    """Provenance for ``campaign-publication.pdf`` (artifact kind ``campaign_publication_pdf``).
+
+    Written beside the PDF; lists which Markdown/JSON sources were stitched into the document.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal[1] = 1
+    generated_at: str = Field(min_length=1)
+    generator: Literal["alwm_benchmark_campaign_pdf"] = "alwm_benchmark_campaign_pdf"
+    alwm_version: str = Field(min_length=1)
+    input_kind: Literal["campaign_directory", "campaign_result_pack"]
+    input_root: str = Field(min_length=1, description="Display path (often repo-relative).")
+    pdf_file: str = Field(
+        min_length=1,
+        description="Path to the PDF relative to the campaign or pack root.",
+    )
+    manifest_file: str = Field(
+        min_length=1,
+        description="Path to this JSON file relative to the campaign/pack root.",
+    )
+    markdown_sources: list[str] = Field(
+        default_factory=list,
+        description="Markdown files concatenated (in order) into the PDF body.",
+    )
+    json_sources: list[str] = Field(
+        default_factory=list,
+        description="JSON files consulted for title metadata and inventory.",
+    )
+    combined_markdown_sha256: str = Field(
+        min_length=8,
+        pattern=r"^sha256:[a-f0-9]{64}$",
+        description="sha256 of UTF-8 canonical join of Markdown sources (--- separators).",
+    )
+    notes: str | None = Field(
+        default=None,
+        description="Optional limitations (e.g. PDF engine quirks).",
+    )
+
+
 class CampaignResultPackArtifacts(BaseModel):
     """Relative paths inside a campaign result pack (same layout as a campaign output tree)."""
 
@@ -874,6 +915,14 @@ class CampaignResultPackArtifacts(BaseModel):
         default="INDEX.md",
         min_length=1,
         description="Human overview and links at pack root.",
+    )
+    campaign_publication_pdf: str | None = Field(
+        default=None,
+        description="Optional publication PDF (e.g. reports/campaign-publication.pdf).",
+    )
+    campaign_publication_pdf_manifest: str | None = Field(
+        default=None,
+        description="Provenance JSON for the PDF (kind campaign_publication_pdf).",
     )
 
 
@@ -989,8 +1038,8 @@ class CampaignResultPackV1(BaseModel):
         default=None,
         description=(
             "Which optional artifact layers are bundled: semantic_summary, comparative_report, "
-            "comparative_analysis, dry_run_plan. Omitted or null on legacy packs; derive from "
-            "artifacts when null."
+            "comparative_analysis, dry_run_plan, publication_pdf. Omitted or null on legacy packs; "
+            "derive from artifacts when null."
         ),
     )
 

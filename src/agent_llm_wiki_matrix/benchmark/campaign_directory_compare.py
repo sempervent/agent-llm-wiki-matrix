@@ -35,6 +35,8 @@ CAMPAIGN_ARTIFACT_RELPATHS: tuple[tuple[str, str], ...] = (
     ("campaign_semantic_summary_md", "campaign-semantic-summary.md"),
     ("campaign_comparative_report_md", "reports/campaign-report.md"),
     ("campaign_analysis_json", "reports/campaign-analysis.json"),
+    ("campaign_publication_pdf", "reports/campaign-publication.pdf"),
+    ("campaign_publication_pdf_manifest", "reports/campaign-publication-pdf.json"),
 )
 
 

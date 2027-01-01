@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Publication PDF** — **`alwm benchmark campaign pdf`** builds **`reports/campaign-publication.pdf`** + **`campaign_publication_pdf`** provenance JSON from existing campaign/pack Markdown; optional **`--update-pack-manifest`**; **`campaign_result_pack`** **`artifacts`** gains optional **`campaign_publication_pdf`** paths; **`optional_layers_present`** includes **`publication_pdf`**. Dependencies: **`markdown`**, **`fpdf2`** ( **`[dev]`** / **`[pdf]`** ). Docs: **[docs/workflows/campaign-publication-pdf.md](docs/workflows/campaign-publication-pdf.md)**.
+
 ## [0.2.5] — 2026-04-19
 
 **Publication-quality evidence packs, compare report readability, validation ergonomics, and MkDocs navigation** — reviewer-first **pack INDEX** and optional **`publication_hints`**, **scannable** pack/campaign **compare** Markdown (**At a glance**, **Analysis deltas**), **deduplicated** campaign/semantic/comparative Markdown, **three-layer verification** docs, and **Publication & reports** site nav—**default CI** stays **offline**.

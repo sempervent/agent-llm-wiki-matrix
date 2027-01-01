@@ -17,6 +17,7 @@ from agent_llm_wiki_matrix.models import (
     BenchmarkResponse,
     BenchmarkRunManifest,
     CampaignCompareV1,
+    CampaignPublicationPdfV1,
     CampaignResultPackComparisonV1,
     CampaignResultPackV1,
     CampaignSemanticSummaryV1,
@@ -88,6 +89,10 @@ _ARTIFACTS: dict[str, tuple[type[BaseModel], str]] = {
     "campaign_compare": (
         CampaignCompareV1,
         "schemas/v1/campaign_compare.schema.json",
+    ),
+    "campaign_publication_pdf": (
+        CampaignPublicationPdfV1,
+        "schemas/v1/campaign_publication_pdf.schema.json",
     ),
 }
 

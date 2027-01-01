@@ -1,6 +1,6 @@
 # End-to-end campaign publication workflow
 
-This page is the **operator checklist** for campaigns: **run → validate artifacts → assemble a result pack → validate the pack → compare (packs or raw directories) → interpret outputs → publish or share**. It complements the **field and CLI reference** in **[benchmark-campaigns.md](benchmark-campaigns.md)** (definitions, outputs, flags).
+This page is the **operator checklist** for campaigns: **run → validate artifacts → assemble a result pack → validate the pack → compare (packs or raw directories, if needed) → generate a PDF publication report (optional but recommended for external review) → interpret outputs → publish or share**. It complements the **field and CLI reference** in **[benchmark-campaigns.md](benchmark-campaigns.md)** (definitions, outputs, flags).
 
 **Milestone & releases:** [v0.2.5 (shipped)](../releases/v0.2.5.md) · [Roadmap v0.2.5 (complete)](../roadmap/v0.2.5.md) · [Tracking v0.2.5 (closed)](../tracking/v0.2.5-campaign.md) · prior [v0.2.4](../releases/v0.2.4.md) · [v0.2.3](../releases/v0.2.3.md).
 
@@ -9,6 +9,7 @@ This page is the **operator checklist** for campaigns: **run → validate artifa
 | Doc | Role |
 | --- | --- |
 | **[benchmark-campaigns.md](benchmark-campaigns.md)** | Campaign definitions, CLI tables, outputs, result packs, comparisons |
+| **[campaign-publication-pdf.md](campaign-publication-pdf.md)** | Built-in **`alwm benchmark campaign pdf`** (Markdown → PDF + provenance JSON) |
 | **[verification.md](verification.md)** | `just ci`, `just validate-artifacts`, fallbacks |
 | **[campaign-walkthrough.md](campaign-walkthrough.md)** | Step-through on committed `examples/campaign_runs/` |
 | **[examples/campaign_result_packs/README.md](../../examples/campaign_result_packs/README.md)** | Example packs and compare-packs |
@@ -24,9 +25,10 @@ This page is the **operator checklist** for campaigns: **run → validate artifa
 | **2. Validate (campaign)** | Schema + kinds on raw outputs | `alwm validate … campaign_manifest` etc. | Same paths |
 | **3. Pack** | Build the **canonical outward-facing bundle** | `alwm benchmark campaign pack` | `examples/campaign_result_packs/minimal_offline/` |
 | **4. Validate (pack)** | Pack JSON + on-disk consistency | `alwm validate … campaign_result_pack`, `pack-check` | Pack dirs above |
-| **5. Compare** | Diff two packs **or** two campaign dirs | `compare-packs` or `compare` | `examples/campaign_result_packs/compare_minimal_vs_multi/`, `examples/campaign_compares/minimal_offline_vs_multi_suite/` |
-| **6. Interpret** | Read fingerprints, scores, FT-\*, browser rows | Markdown + JSON reports | See §6 |
-| **7. Publish** | Git, archive, review handoff | §7 | — |
+| **5. Compare** (optional) | Diff two packs **or** two campaign dirs | `compare-packs` or `compare` | `examples/campaign_result_packs/compare_minimal_vs_multi/`, `examples/campaign_compares/minimal_offline_vs_multi_suite/` |
+| **6. PDF** (optional) | **Publication-quality** printable export from harness Markdown | **`alwm benchmark campaign pdf`** (or Pandoc); see §6 | **`examples/.../reports/campaign-publication.pdf`** |
+| **7. Interpret** | Read fingerprints, scores, FT-\*, browser rows | Markdown + JSON reports | See §7 |
+| **8. Publish** | Git, archive, review handoff, attach PDF | §8 | — |
 
 **Default posture:** **offline / deterministic** — use mock backends and `ALWM_FIXTURE_MODE=1` in CI as in **[verification.md](verification.md)**. Live provider or browser paths are **opt-in** (see **[live-verification.md](live-verification.md)**, **[benchmarking.md](benchmarking.md)**).
 
@@ -156,7 +158,73 @@ Details and highlights: **[benchmark-campaigns.md](benchmark-campaigns.md)** (co
 
 ---
 
-## 6. Interpret outputs
+## 6. Generate a PDF publication report
+
+**Role:** Markdown and JSON under the pack (or compare output directory) remain the **source of truth**. A **PDF** is a **derived publication artifact**: fixed layout for reviewers, print, attachments, and venues that expect a single file. Generating PDFs is **local and optional** — it is **not** part of default **`just ci`** (no network, no binary toolchain required in CI).
+
+**Canonical paths (result pack)**
+
+A **publication PDF** may be part of the **canonical result-pack bundle**: when **`reports/campaign-publication.pdf`** is present (and optionally **`reports/campaign-publication-pdf.json`** provenance, kind **`campaign_publication_pdf`**), **`campaign-result-pack.json`** lists **`artifacts.campaign_publication_pdf`** and **`artifacts.campaign_publication_pdf_manifest`** so **`pack-check`** can verify files on disk and manifest consistency. Markdown and JSON remain the **source of truth**; the PDF is a **derived, printable** layer. Generate with **`alwm benchmark campaign pdf`** (writes PDF + manifest under the defaults below) or an external tool such as Pandoc, then **`alwm benchmark campaign pack`** copies them into the pack when they already sit under the source campaign’s **`reports/`**.
+
+| Bundle | Default / suggested path | Notes |
+| --- | --- | --- |
+| **Result pack** | **`reports/campaign-publication.pdf`** + optional **`reports/campaign-publication-pdf.json`** | Listed in **`campaign-result-pack.json`** when present; **`optional_layers_present`** includes **`publication_pdf`**. |
+| **Pack-compare output** | **`pack-compare-publication.pdf`** next to **`pack-compare-report.md`** | Optional adjacent export; not part of **`campaign_result_pack`** JSON. |
+| **Campaign-compare output** | **`campaign-compare-publication.pdf`** next to **`campaign-compare-report.md`** | Same as pack-compare: optional narrative PDF beside compare outputs. |
+
+**Reproducible local generation (built-in CLI)**
+
+Full reference: **[campaign-publication-pdf.md](campaign-publication-pdf.md)**.
+
+From a **campaign directory** or **result pack** (same layout):
+
+```bash
+uv run alwm benchmark campaign pdf /path/to/campaign_or_pack
+```
+
+Writes **`reports/campaign-publication.pdf`** and **`reports/campaign-publication-pdf.json`** by default. For an existing pack, pass **`--update-pack-manifest`** so **`campaign-result-pack.json`** records the paths and refreshes **`pack_identity_fingerprint`**.
+
+**Alternative: Pandoc**
+
+Install **[Pandoc](https://pandoc.org/)** and a PDF engine (e.g. **XeLaTeX** via TeX Live, or **`--pdf-engine=wkhtmltopdf`**). Example — **single pack**, stitching the same reading order as §7:
+
+```bash
+cd /path/to/your/pack
+pandoc \
+  INDEX.md \
+  campaign-summary.md \
+  reports/campaign-report.md \
+  -o reports/campaign-publication.pdf \
+  --pdf-engine=xelatex \
+  -V geometry:margin=1in \
+  --toc \
+  --metadata title="Campaign publication bundle"
+```
+
+When **`campaign-semantic-summary.md`** matters for your audience, append it to the input list **before** or **after** **`reports/campaign-report.md`** as you prefer.
+
+**Compare-only narrative** (no full pack):
+
+```bash
+cd /tmp/pack-compare
+pandoc pack-compare-report.md \
+  -o pack-compare-publication.pdf \
+  --pdf-engine=xelatex \
+  -V geometry:margin=1in \
+  --toc
+```
+
+Other converters (e.g. **Typst**, **WeasyPrint**, **Chrome headless** print-to-PDF) are fine if your team standardizes on them — keep the **same** Markdown inputs as the source of truth.
+
+**Validation and review**
+
+- **`alwm validate`** does **not** byte-validate the PDF (binary). When **`artifacts.campaign_publication_pdf_manifest`** is set, **`alwm validate … campaign_publication_pdf`** applies to **`reports/campaign-publication-pdf.json`**. **`alwm benchmark campaign pack-check`** requires the PDF and manifest files to exist on disk when their paths are listed, and checks manifest **`pdf_file`** against **`artifacts.campaign_publication_pdf`**.
+- **Review:** spot-check pagination, headings, and tables; confirm the PDF matches the committed Markdown revision you intend to cite.
+- **Integrity (optional):** record **`shasum -a 256 reports/campaign-publication.pdf`** in release notes or a PR description when publishing a frozen bundle.
+
+---
+
+## 7. Interpret outputs
 
 ### Single campaign or pack (human order)
 
@@ -189,11 +257,11 @@ Adds the same **`## At a glance`** + **`reader_interpretation`** JSON as pack co
 
 ---
 
-## 7. Publish or share
+## 8. Publish or share
 
-- **Git:** commit the **pack** under a stable path (e.g. **`examples/campaign_result_packs/<name>/`**) or attach the compare outputs next to it.
-- **Archive:** tarball the pack directory (or full campaign tree if reviewers need raw `runs/`).
-- **Review:** reviewers start with **`INDEX.md`**, then **`campaign-summary.md`** and **`reports/campaign-report.md`**.
+- **Git:** commit the **pack** under a stable path (e.g. **`examples/campaign_result_packs/<name>/`**) or attach the compare outputs next to it. If you generated **`reports/campaign-publication.pdf`**, commit it when the publication snapshot should include a fixed-layout artifact (otherwise keep PDFs out of git and attach them only to releases).
+- **Archive:** tarball the pack directory (or full campaign tree if reviewers need raw `runs/`). Include **`reports/campaign-publication.pdf`** in the archive when reviewers expect a single-file handoff.
+- **Review:** reviewers start with **`INDEX.md`**, then **`campaign-summary.md`** and **`reports/campaign-report.md`**; offer the **PDF** when stakeholders will not read the repo layout.
 - **Cite:** point readers at **`campaign-result-pack.json`** (`pack_id`, `pack_identity_fingerprint`) and the **`definition_source_relpath`** in the pack or manifest.
 
 ---
@@ -209,6 +277,7 @@ Adds the same **`## At a glance`** + **`reader_interpretation`** JSON as pack co
 | Validate pack | `alwm validate … campaign_result_pack` + `alwm benchmark campaign pack-check <pack_dir>` |
 | Compare packs | `uv run alwm benchmark campaign compare-packs <L> <R> -o <out> [--repo-root .]` |
 | Compare campaigns | `uv run alwm benchmark campaign compare <L> <R> -o <out> [--repo-root .]` |
+| PDF (local) | **`pandoc`** → **`reports/campaign-publication.pdf`** (pack) or **`*-compare-publication.pdf`** (compare dir) — see **§6** |
 
 ---
 
@@ -219,4 +288,4 @@ Adds the same **`## At a glance`** + **`reader_interpretation`** JSON as pack co
 - **[verification.md](verification.md)** — `just ci` vs `validate-artifacts`.
 - **[benchmark-campaigns.md](benchmark-campaigns.md)** — authoritative CLI and output reference.
 - **[docs/wiki/benchmark-campaigns.md](../wiki/benchmark-campaigns.md)** — wiki index.
-- **[docs/roadmap/v0.2.4.md](../roadmap/v0.2.4.md)** — publication workflow milestone.
+- **[docs/roadmap/v0.2.5.md](../roadmap/v0.2.5.md)** — publication + PDF milestone (complete).

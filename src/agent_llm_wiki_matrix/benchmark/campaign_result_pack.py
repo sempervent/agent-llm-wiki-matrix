@@ -89,6 +89,8 @@ def derive_pack_publication_hints(
         layers.append("comparative_analysis")
     if art.campaign_dry_run_json:
         layers.append("dry_run_plan")
+    if art.campaign_publication_pdf or art.campaign_publication_pdf_manifest:
+        layers.append("publication_pdf")
     layers.sort()
 
     crc = pack.campaign_run_count
@@ -175,6 +177,8 @@ def validate_campaign_result_pack_directory(
     _need(art.campaign_comparative_report_md, "comparative report")
     _need(art.campaign_analysis_json, "comparative analysis JSON")
     _need(art.campaign_dry_run_json, "campaign dry-run JSON")
+    _need(art.campaign_publication_pdf, "publication PDF")
+    _need(art.campaign_publication_pdf_manifest, "publication PDF manifest JSON")
     _need(art.campaign_result_pack_json, "pack manifest (self)")
     _need(art.index_md, "INDEX.md")
 
@@ -204,6 +208,34 @@ def validate_campaign_result_pack_directory(
                 )
         except Exception as e:
             out.errors.append(f"campaign summary load: {e}")
+
+        if art.campaign_publication_pdf_manifest and not art.campaign_publication_pdf:
+            out.errors.append(
+                "artifacts.campaign_publication_pdf_manifest is set but "
+                "artifacts.campaign_publication_pdf is missing",
+            )
+        if art.campaign_publication_pdf_manifest:
+            try:
+                mpath = root / art.campaign_publication_pdf_manifest
+                pub = load_artifact_file(mpath, "campaign_publication_pdf")
+                pdf_rel = getattr(pub, "pdf_file", None)
+                if (
+                    art.campaign_publication_pdf
+                    and pdf_rel
+                    and pdf_rel != art.campaign_publication_pdf
+                ):
+                    out.errors.append(
+                        "publication PDF manifest pdf_file does not match "
+                        "artifacts.campaign_publication_pdf in campaign-result-pack.json",
+                    )
+                if pdf_rel:
+                    pdf_p = root / pdf_rel
+                    if not pdf_p.is_file():
+                        out.errors.append(
+                            f"publication PDF manifest points to missing file: {pdf_p}",
+                        )
+            except Exception as e:
+                out.errors.append(f"publication PDF manifest load: {e}")
 
     if pack.source_campaign_dir:
         out.warnings.append(
@@ -297,11 +329,19 @@ def assemble_campaign_result_pack(
     has_analysis = analysis_json.is_file()
     dry_json = pack_dir / "campaign-dry-run.json"
     has_dry_run = dry_json.is_file()
+    pub_pdf = campaign_dir / "reports" / "campaign-publication.pdf"
+    has_pub_pdf = pub_pdf.is_file()
+    pub_manifest = campaign_dir / "reports" / "campaign-publication-pdf.json"
+    has_pub_manifest = pub_manifest.is_file()
+    pack_manifest_layer = has_pub_manifest and has_pub_pdf
 
-    if has_comp or has_analysis:
+    if has_comp or has_analysis or has_pub_pdf or pack_manifest_layer:
         (pack_dir / "reports").mkdir(parents=True, exist_ok=True)
         _copy_if_exists(comp_md, pack_dir / "reports" / "campaign-report.md")
         _copy_if_exists(analysis_json, pack_dir / "reports" / "campaign-analysis.json")
+        _copy_if_exists(pub_pdf, pack_dir / "reports" / "campaign-publication.pdf")
+        if pack_manifest_layer:
+            shutil.copy2(pub_manifest, pack_dir / "reports" / "campaign-publication-pdf.json")
 
     member_runs: list[CampaignResultPackMemberRun] = []
     runs_root = campaign_dir / "runs"
@@ -347,6 +387,10 @@ def assemble_campaign_result_pack(
         campaign_comparative_report_md="reports/campaign-report.md" if has_comp else None,
         campaign_analysis_json="reports/campaign-analysis.json" if has_analysis else None,
         campaign_dry_run_json="campaign-dry-run.json" if has_dry_run else None,
+        campaign_publication_pdf="reports/campaign-publication.pdf" if has_pub_pdf else None,
+        campaign_publication_pdf_manifest=(
+            "reports/campaign-publication-pdf.json" if pack_manifest_layer else None
+        ),
         campaign_result_pack_json="campaign-result-pack.json",
         index_md="INDEX.md",
     )
@@ -399,6 +443,11 @@ _LAYER_BLURBS: dict[str, str] = {
     "comparative_analysis": "`reports/campaign-analysis.json` — structured analysis mirror "
     "(not an `alwm validate` kind)",
     "dry_run_plan": "`campaign-dry-run.json` — plan-only campaign (no executed member trees)",
+    "publication_pdf": (
+        "`reports/campaign-publication.pdf` — printable publication layer; optional "
+        "`reports/campaign-publication-pdf.json` (`alwm validate` kind `campaign_publication_pdf`) "
+        "records provenance"
+    ),
 }
 
 
@@ -433,10 +482,13 @@ def _render_pack_index_md(pack: CampaignResultPackV1) -> str:
         "1. **`campaign-summary.md`** — Rollups, sweep overview, headline scores.",
         "2. **`reports/campaign-report.md`** — When present: narrative comparative report and "
         "fingerprint-axis interpretation.",
-        "3. **`campaign-semantic-summary.md`** — When present: hybrid / judge instability and "
+        "3. **`reports/campaign-publication.pdf`** — When present: printable publication layer "
+        "(**`reports/campaign-publication-pdf.json`** may record provenance); Markdown remains "
+        "authoritative.",
+        "4. **`campaign-semantic-summary.md`** — When present: hybrid / judge instability and "
         "confidence rollups.",
-        "4. **`reports/campaign-analysis.json`** — When present: machine-readable analysis mirror.",
-        "5. **`runs/runNNNN/`** — Per-run manifests, cells, matrices, and reports.",
+        "5. **`reports/campaign-analysis.json`** — When present: machine-readable analysis mirror.",
+        "6. **`runs/runNNNN/`** — Per-run manifests, cells, matrices, and reports.",
         "",
         (
             f"**Machine index:** `{art.campaign_result_pack_json}` records "
@@ -529,7 +581,7 @@ def _render_pack_index_md(pack: CampaignResultPackV1) -> str:
     else:
         lines.append(
             "_None beyond core summaries and members (no semantic, comparative report, analysis "
-            "JSON, or dry-run plan in this bundle)._",
+            "JSON, publication PDF, or dry-run plan in this bundle)._",
         )
     lines.extend(["", "## Publication workflow", ""])
 
@@ -551,6 +603,9 @@ def _render_pack_index_md(pack: CampaignResultPackV1) -> str:
             "- [ ] `alwm benchmark campaign pack-check .` (`--strict` if warnings must fail CI)",
             "- [ ] **Optional layers:** validate semantic JSON when present "
             "(`alwm validate campaign-semantic-summary.json campaign_semantic_summary`)",
+            "- [ ] **Publication PDF:** when **`reports/campaign-publication-pdf.json`** is "
+            "listed, validate it (`alwm validate … campaign_publication_pdf`) and confirm "
+            "**`pdf_file`** matches **`artifacts.campaign_publication_pdf`**",
             "- [ ] **Portability:** no accidental `source_campaign_dir` unless intended",
             "- [ ] **Subset:** if filtered, **`notes`** or cover text explains omissions",
             "- [ ] **Secrets:** spot-check `cells/`, `request.json`, `browser_evidence.json`",
@@ -619,7 +674,7 @@ def _render_pack_index_md(pack: CampaignResultPackV1) -> str:
             "was assembled (ignores `pack_id`, pack `created_at`, `notes`).",
             "2. **Experiment:** same **`campaign_experiment_fingerprints`** ⇒ same sweep inputs.",
             "3. **Results:** diff summaries, `reports/campaign-report.md`, semantic summary, "
-            "`reports/campaign-analysis.json`.",
+            "`reports/campaign-analysis.json`, and optional `reports/campaign-publication.pdf`.",
             "4. **Members:** compare `runs/runNNNN/` trees.",
             "5. **Tree:** `diff -ru packA packB` (skip `INDEX.md` if only timestamp churn).",
             "",
