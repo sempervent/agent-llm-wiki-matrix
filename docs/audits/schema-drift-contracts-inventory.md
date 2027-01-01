@@ -45,6 +45,7 @@ uv run pytest tests/test_schema_drift_contracts.py -v
 | **`reports/campaign-analysis.json`** | Machine-readable comparative bundle; **not** a registered **`alwm validate`** kind (schema versioned object in-repo). Validate via targeted tests / future kind. |
 | **`summary.json`** (e.g. longitudinal sample output) | Longitudinal bundle summary; **not** mapped to a single **`artifacts.py`** kind today. |
 | **Ephemeral `out/`**, local Compose outputs | Not committed; regenerate or delete stale trees. |
+| **`reports/campaign-publication.pdf`** (optional) | **Binary** derived artifact from Markdown (**Pandoc** / local tooling); **not** an **`alwm validate`** kind. Review manually; optional **`shasum`** in release notes. See **[campaign-result-pack-publication.md](../workflows/campaign-result-pack-publication.md)** **§6**. |
 | **`benchmark_run_context`** | No committed **`benchmark_run_context.json`** files in **`examples/`** / **`fixtures/`** yet; add a glob when fixtures exist. |
 
 ## Classification rule (`manifest.json`)

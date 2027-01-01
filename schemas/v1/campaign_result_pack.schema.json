@@ -84,7 +84,13 @@
           "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
         },
         "campaign_result_pack_json": { "type": "string", "minLength": 1 },
-        "index_md": { "type": "string", "minLength": 1 }
+        "index_md": { "type": "string", "minLength": 1 },
+        "campaign_publication_pdf": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
+        },
+        "campaign_publication_pdf_manifest": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
+        }
       }
     },
     "member_runs": {
@@ -119,7 +125,7 @@
       ]
     },
     "optional_layers_present": {
-      "description": "Optional artifact layers bundled: semantic_summary, comparative_report, comparative_analysis, dry_run_plan.",
+      "description": "Optional artifact layers bundled: semantic_summary, comparative_report, comparative_analysis, dry_run_plan, publication_pdf.",
       "oneOf": [
         { "type": "null" },
         {
@@ -130,7 +136,8 @@
               "semantic_summary",
               "comparative_report",
               "comparative_analysis",
-              "dry_run_plan"
+              "dry_run_plan",
+              "publication_pdf"
             ]
           }
         }

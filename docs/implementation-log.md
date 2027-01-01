@@ -2,6 +2,26 @@
 
 Chronological record of repository work. Latest entries first.
 
+## 2026-04-17 — `alwm benchmark campaign pdf` + `campaign_publication_pdf` (fpdf2)
+
+**Delivered:** **`benchmark/campaign_report_pdf.py`** — Markdown → **`fpdf2`**; **`CampaignPublicationPdfV1`** + schema; CLI **`alwm benchmark campaign pdf`** (`--update-pack-manifest`); **`tests/test_campaign_report_pdf.py`**; drift scan for **`campaign-publication-pdf.json`**; **`examples/campaign_result_packs/minimal_offline/reports/campaign-publication.{pdf,json}`**; **`pyproject.toml`** **`markdown`**, **`fpdf2`**. Docs **`docs/workflows/campaign-publication-pdf.md`**, **README**, **AGENTS**, **benchmark-campaigns**, **index**, **mkdocs** nav.
+
+**Verification:** `uv run pytest tests/ --ignore=tests/integration -q`; `uv run alwm benchmark campaign pdf examples/campaign_result_packs/minimal_offline --update-pack-manifest`; `uv run alwm benchmark campaign pack-check examples/campaign_result_packs/minimal_offline`.
+
+## 2026-04-19 — Result packs: canonical publication PDF inclusion
+
+**Decision:** Generated **`reports/campaign-publication.pdf`** (and optional provenance **`reports/campaign-publication-pdf.json`**, kind **`campaign_publication_pdf`**) **belong in the canonical result-pack bundle** when present—paths are recorded on **`CampaignResultPackArtifacts`** (already in schema/models) so **`pack-check`** and **`INDEX.md`** treat them as first-class optional layers (**`publication_pdf`** in **`optional_layers_present`**). Markdown/JSON remain source of truth; PDF is a derived publication layer.
+
+**Delivered:** **`campaign_result_pack.py`** — copy PDF + manifest during **`assemble_campaign_result_pack`** (manifest packed only when both files exist); **`derive_pack_publication_hints`**; **`validate_campaign_result_pack_directory`** (manifest kind validation, **`pdf_file`** path consistency). **`campaign_directory_compare.py`** — artifact inventory keys for campaign trees. **`campaign_report_pdf.py`** / **`cli.py`** — ruff/mypy hygiene. Tests **`tests/test_campaign_result_pack.py`**. Docs **`docs/workflows/campaign-result-pack-publication.md`**, **`docs/workflows/benchmark-campaigns.md`**, **`docs/architecture/data-model.md`**, **`README.md`**, **`examples/campaign_result_packs/README.md`**.
+
+**Verification:** `uv run ruff check src tests`; `uv run mypy src`; `uv run pytest tests/ --ignore=tests/integration -q`.
+
+## 2026-04-17 — v0.2.5: PDF publication integrated into campaign publication workflow
+
+**Delivered:** **`docs/workflows/campaign-result-pack-publication.md`** — new **§6** (local **Pandoc** / **`reports/campaign-publication.pdf`**, compare **`*-compare-publication.pdf`**, validation/review); workflow phases **6–8**; **Quick reference** PDF row. **`docs/workflows/benchmark-campaigns.md`**, **`docs/index.md`**, **`examples/campaign_result_packs/README.md`**, **`docs/workflows/docs-site.md`**, **`docs/audits/schema-drift-contracts-inventory.md`** (PDF not swept). **`README.md`**, **`AGENTS.md`**. **No new JSON artifact kind**; PDF is a **derived binary** outside **`alwm validate`**. **No CLI or CI changes.**
+
+**Verification:** `uv run --extra docs mkdocs build --strict` — success.
+
 ## 2026-04-19 — Milestone closure: v0.2.5 shipped (docs + CHANGELOG)
 
 **Delivered:** **`docs/releases/v0.2.5.md`** — narrative scope, verification, follow-ups. **`CHANGELOG.md`** — **`[0.2.5]`** (highlights; empty **`[Unreleased]`**). **`docs/roadmap/v0.2.5.md`**, **`docs/tracking/v0.2.5-campaign.md`** — **complete** / **closed**. **`README.md`**, **`AGENTS.md`** — latest shipped **v0.2.5**; in-flight **none**. **`docs/index.md`**, **`mkdocs.yml`** (Releases + roadmap label), **`docs/release-readiness.md`** (intro pointer). Cross-links: **`docs/releases/v0.2.{2,3,4}.md`**, **`docs/roadmap/v0.2.{3,4}.md`**, **`docs/workflows/{verification,campaign-result-pack-publication}.md`**.

@@ -55,6 +55,7 @@ def collect_committed_artifact_drift_errors() -> list[str]:
             ("campaign-summary.json", "campaign_summary"),
             ("campaign-semantic-summary.json", "campaign_semantic_summary"),
             ("campaign-result-pack.json", "campaign_result_pack"),
+            ("campaign-publication-pdf.json", "campaign_publication_pdf"),
             ("pack-compare.json", "campaign_result_pack_comparison"),
             ("campaign-compare.json", "campaign_compare"),
         ):

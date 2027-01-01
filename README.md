@@ -11,7 +11,7 @@ Contributors and coding agents should follow **`AGENTS.md`** for the full operat
 
 ## Latest release (v0.2.5)
 
-**Shipped:** **[docs/releases/v0.2.5.md](docs/releases/v0.2.5.md)** — **publication-quality** **result packs** and **campaign/compare** Markdown, **scannable** compare reports (**At a glance**, **Analysis deltas**), **validation** docs (**three layers**), and **MkDocs** **Publication & reports** navigation—**default offline CI** unchanged.
+**Shipped:** **[docs/releases/v0.2.5.md](docs/releases/v0.2.5.md)** — **publication-quality** **result packs** and **campaign/compare** Markdown, **scannable** compare reports (**At a glance**, **Analysis deltas**), **`alwm benchmark campaign pdf`** (**fpdf2** + Markdown; provenance JSON **`campaign_publication_pdf`**), **validation** docs (**three layers**), and **MkDocs** **Publication & reports** navigation—**default offline CI** unchanged.
 
 **Milestone record (complete):** **[docs/roadmap/v0.2.5.md](docs/roadmap/v0.2.5.md)** · **[docs/tracking/v0.2.5-campaign.md](docs/tracking/v0.2.5-campaign.md)** (closed). **Prior release:** **[v0.2.4](docs/releases/v0.2.4.md)**.
 
@@ -24,7 +24,7 @@ Contributors and coding agents should follow **`AGENTS.md`** for the full operat
 | Default CI parity | **`uv run just ci`** (or **`just ci`** with an activated `.venv`) | ruff, mypy, pytest (`tests/`, excluding `tests/integration/`) |
 | One file + known kind | **`alwm validate <path> <kind>`** | Spot-check a single JSON artifact; kinds: **`alwm validate --help`** (see **[docs/workflows/verification.md](docs/workflows/verification.md)** — layer **A**) |
 | Committed artifact contracts | **`uv run just validate-artifacts`** (or `uv run pytest tests/test_schema_drift_contracts.py`) | JSON Schema + Pydantic sweep of committed `examples/` / `fixtures/` (layer **B**); does **not** replace full CI |
-| Campaign packs | **`alwm benchmark campaign pack`**, **`alwm benchmark campaign pack-check`**, **`alwm benchmark campaign compare-packs`**, **`alwm benchmark campaign compare`** | **E2E checklist:** **[docs/workflows/campaign-result-pack-publication.md](docs/workflows/campaign-result-pack-publication.md)** · CLI reference **[docs/workflows/benchmark-campaigns.md](docs/workflows/benchmark-campaigns.md)** · examples **[examples/campaign_result_packs/README.md](examples/campaign_result_packs/README.md)**, **[examples/campaign_compares/README.md](examples/campaign_compares/README.md)** |
+| Campaign packs | **`alwm benchmark campaign pack`**, **`alwm benchmark campaign pdf`**, **`alwm benchmark campaign pack-check`**, **`alwm benchmark campaign compare-packs`**, **`alwm benchmark campaign compare`** | **E2E checklist:** **[docs/workflows/campaign-result-pack-publication.md](docs/workflows/campaign-result-pack-publication.md)** (PDF in-pack paths **`reports/campaign-publication.{pdf,json}`**) · CLI reference **[docs/workflows/benchmark-campaigns.md](docs/workflows/benchmark-campaigns.md)** · examples **[examples/campaign_result_packs/README.md](examples/campaign_result_packs/README.md)**, **[examples/campaign_compares/README.md](examples/campaign_compares/README.md)** |
 
 Arc context: **[docs/roadmap/v0.2.0.md](docs/roadmap/v0.2.0.md)**.
 

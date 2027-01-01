@@ -17,6 +17,10 @@ from agent_llm_wiki_matrix.benchmark.campaign_definitions import load_benchmark_
 from agent_llm_wiki_matrix.benchmark.campaign_directory_compare import (
     compare_campaign_directories_cli,
 )
+from agent_llm_wiki_matrix.benchmark.campaign_report_pdf import (
+    build_campaign_publication_pdf,
+    update_pack_manifest_for_publication_pdf,
+)
 from agent_llm_wiki_matrix.benchmark.campaign_result_pack import (
     assemble_campaign_result_pack,
     validate_campaign_result_pack_directory,
@@ -1043,6 +1047,62 @@ def cmd_benchmark_campaign_pack_check(pack_dir: Path, strict_portability: bool) 
     if not result.ok(strict_portability=strict_portability):
         raise SystemExit(1)
     click.echo("pack-check: ok")
+
+
+@benchmark_campaign_cmd.command("pdf")
+@click.argument(
+    "input_dir",
+    type=click.Path(file_okay=False, path_type=Path, exists=True),
+)
+@click.option(
+    "--pdf",
+    "pdf_relpath",
+    type=str,
+    default="reports/campaign-publication.pdf",
+    show_default=True,
+    help="Output PDF path relative to input_dir.",
+)
+@click.option(
+    "--manifest",
+    "manifest_relpath",
+    type=str,
+    default="reports/campaign-publication-pdf.json",
+    show_default=True,
+    help="Provenance JSON path relative to input_dir (kind campaign_publication_pdf).",
+)
+@click.option(
+    "--update-pack-manifest",
+    is_flag=True,
+    help="If input is a campaign result pack, patch campaign-result-pack.json with PDF paths.",
+)
+def cmd_benchmark_campaign_pdf(
+    input_dir: Path,
+    pdf_relpath: str,
+    manifest_relpath: str,
+    update_pack_manifest: bool,
+) -> None:
+    """Build a publication PDF (+ provenance JSON) from a campaign directory or result pack."""
+    pdf_path, man_path, _model = build_campaign_publication_pdf(
+        input_dir,
+        pdf_relpath=Path(pdf_relpath),
+        manifest_relpath=Path(manifest_relpath),
+    )
+    click.echo(f"wrote {pdf_path}")
+    click.echo(f"wrote {man_path}")
+    if update_pack_manifest:
+        pack_json = input_dir.resolve() / "campaign-result-pack.json"
+        if pack_json.is_file():
+            p = update_pack_manifest_for_publication_pdf(
+                input_dir,
+                pdf_relpath=Path(pdf_relpath),
+                manifest_relpath=Path(manifest_relpath),
+            )
+            click.echo(f"updated pack manifest {p}")
+        else:
+            click.echo(
+                "warning: --update-pack-manifest ignored (not a campaign result pack)",
+                err=True,
+            )
 
 
 @benchmark_campaign_cmd.command("compare-packs")

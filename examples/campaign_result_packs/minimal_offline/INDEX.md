@@ -41,12 +41,15 @@ _Every campaign manifest member row is represented in this pack (`included_membe
 - `reports/campaign-analysis.json` — structured analysis mirror (not an `alwm validate` kind)
 - `reports/campaign-report.md` — narrative + fingerprint interpretation
 - `campaign-semantic-summary.{json,md}` — hybrid / judge rollups
+- `reports/campaign-publication.pdf` — publication PDF (from **`alwm benchmark campaign pdf`**)
+- `reports/campaign-publication-pdf.json` — provenance (`alwm validate … campaign_publication_pdf`)
 
 ## Publication workflow
 
 1. **Validate** — `alwm validate` on the pack manifest and key kinds; `alwm benchmark campaign pack-check .` for on-disk consistency.
-2. **Compare** (optional) — `alwm benchmark campaign compare-packs` vs another pack.
-3. **Publish** — commit, archive, or attach this directory.
+2. **PDF** (optional) — `alwm benchmark campaign pdf . --update-pack-manifest` (writes `reports/campaign-publication.{pdf,json}`; see **`docs/workflows/campaign-publication-pdf.md`**).
+3. **Compare** (optional) — `alwm benchmark campaign compare-packs` vs another pack.
+4. **Publish** — commit, archive, or attach this directory.
 
 Full operator checklist: **`docs/workflows/campaign-result-pack-publication.md`** (in the repository).
 
@@ -56,7 +59,7 @@ Full operator checklist: **`docs/workflows/campaign-result-pack-publication.md`*
 - [ ] `alwm validate manifest.json campaign_manifest`
 - [ ] `alwm validate campaign-summary.json campaign_summary`
 - [ ] `alwm benchmark campaign pack-check .` (`--strict` if warnings must fail CI)
-- [ ] **Optional layers:** validate semantic JSON when present (`alwm validate campaign-semantic-summary.json campaign_semantic_summary`)
+- [ ] **Optional layers:** validate semantic JSON when present (`alwm validate campaign-semantic-summary.json campaign_semantic_summary`); when PDF manifest is listed, `alwm validate reports/campaign-publication-pdf.json campaign_publication_pdf`
 - [ ] **Portability:** no accidental `source_campaign_dir` unless intended
 - [ ] **Subset:** if filtered, **`notes`** or cover text explains omissions
 - [ ] **Secrets:** spot-check `cells/`, `request.json`, `browser_evidence.json`

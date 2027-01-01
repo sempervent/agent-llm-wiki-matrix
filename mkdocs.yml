@@ -60,7 +60,9 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Publication & reports (v0.2.5):
+    - "Compare benchmark runs (problem-first)": compare-benchmark-runs.md
     - "E2E checklist: run → validate → pack → compare → publish": workflows/campaign-result-pack-publication.md
+    - "Publication PDF (campaign / pack)": workflows/campaign-publication-pdf.md
     - "Tracking v0.2.5 (merge order)": tracking/v0.2.5-campaign.md
     - "Benchmark campaigns (CLI, packs, compare-packs, compare)": workflows/benchmark-campaigns.md
     - "Campaign walkthrough (committed trees)": workflows/campaign-walkthrough.md

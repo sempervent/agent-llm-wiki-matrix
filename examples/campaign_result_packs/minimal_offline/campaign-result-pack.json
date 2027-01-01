@@ -3,7 +3,10 @@
   "artifacts": {
     "campaign_analysis_json": "reports/campaign-analysis.json",
     "campaign_comparative_report_md": "reports/campaign-report.md",
+    "campaign_dry_run_json": null,
     "campaign_manifest": "manifest.json",
+    "campaign_publication_pdf": "reports/campaign-publication.pdf",
+    "campaign_publication_pdf_manifest": "reports/campaign-publication-pdf.json",
     "campaign_result_pack_json": "campaign-result-pack.json",
     "campaign_semantic_summary_json": "campaign-semantic-summary.json",
     "campaign_semantic_summary_md": "campaign-semantic-summary.md",
@@ -43,14 +46,17 @@
     }
   ],
   "membership_scope": "all_runs",
+  "notes": null,
   "optional_layers_present": [
     "comparative_analysis",
     "comparative_report",
+    "publication_pdf",
     "semantic_summary"
   ],
   "pack_id": "minimal-offline",
-  "pack_identity_fingerprint": "sha256:931379d1fa93f8acac0485198d40e201f874c020b92802229a5d8cd3616fcc38",
+  "pack_identity_fingerprint": "sha256:562710a61dc804b7d38034c297e1b9a0d42c952fe5dd63238d6274f844a280b8",
   "schema_version": 1,
+  "source_campaign_dir": null,
   "source_campaign_relpath": "examples/campaign_runs/minimal_offline",
   "title": "Minimal offline campaign (single suite, deterministic)"
 }
