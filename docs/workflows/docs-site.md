@@ -52,7 +52,7 @@ Open the URL MkDocs prints (default **http://127.0.0.1:8000/**). Output of a bui
 1. Add or edit Markdown under **`docs/`** (e.g. `docs/workflows/my-topic.md`).
 2. Add an entry under **`nav:`** in **`mkdocs.yml`** so the page appears in the sidebar (and is discoverable).
 3. Run **`just docs-build`** (strict) and fix any issues.
-4. Prefer **relative links** between pages under `docs/` (e.g. `[Verification](verification.md)` from `docs/workflows/`).
+4. Prefer **relative links** between pages under `docs/` (e.g. `[Verification](verification.md)` from `docs/workflows/`). For files outside `docs/` (repository-root `README.md`, `examples/`, `tests/`), use `https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/...` or `.../tree/main/...` so the published Pages site does not emit 404 relative paths.
 
 Do **not** duplicate long procedural content — **link** to [Campaign result pack publication](campaign-result-pack-publication.md) and [Benchmark campaigns](benchmark-campaigns.md).
 
@@ -101,16 +101,15 @@ This section records what was learned when implementing and running MkDocs in th
 
 ### What was awkward
 
-- **Links outside `docs/`:** Many existing pages use paths like **`../../README.md`**, **`../../examples/`**, **`../../tests/`** so the same files render correctly on **GitHub**. Those targets are **not** in the MkDocs doc tree. **`mkdocs.yml`** sets **`validation.links.not_found: ignore`** so **`--strict`** builds do not fail on those links. **Trade-off:** the static site does not “fix” those links; readers use GitHub or the nav’s external links.
+- **Links outside `docs/`:** Repository-root files (`README.md`, `examples/`, `tests/`) are linked with GitHub `blob/main` or `tree/main` URLs. Relative `../../` paths resolve on GitHub source views, but on the Pages site they 404 under `/agent-llm-wiki-matrix/` or escape the project prefix. Those trees stay unpublished; readers open the source on GitHub.
 - **Uv extras:** A **docs-only** install is enough to build the site but **not** to run **`just ci`**. Contributors editing Python and docs should use **`.[dev,docs]`** (or equivalent **`uv sync`** flags).
 - **Material noise:** **Material** may print a **MkDocs 2.0** informational banner on **serve** / **build**. The project pins **`mkdocs>=1.6,<2`**; the banner is upstream messaging, not a build failure.
 - **Nav vs. duplicate files:** The same `.md` file should not appear twice under **`nav:`** (duplicate sidebar/search hits). **Policy:** **`tracking/v0.2.5-campaign.md`** is listed only under **Publication & reports**; **`roadmap/v0.2.5.md`** only under **Roadmap & milestones**; **`docs/examples/README.md`** only under **Publication & reports** (removed standalone **Examples index** top-level entry to reduce clutter). **`workflows/reporting.md`** appears only under **Publication & reports** (not duplicated under generic **Workflows**).
-- **`validation.links.not_found: ignore`** (in **`mkdocs.yml`**) keeps **`--strict`** from failing on **`../../README.md`**-style links that only resolve on GitHub.
+- **`validation.links.not_found: warn`** (in **`mkdocs.yml`**) reports missing internal `docs/` targets during **`--strict`** builds. External GitHub URLs are not treated as local files.
 
 ### Intentionally deferred
 
 - Running **`mkdocs build`** inside default **`just ci`** (keeps local CI fast; **GitHub Actions** covers docs).
-- Tightening **`validation.links`** for *internal* `docs/` links only (would need a custom plugin or disciplined link hygiene).
 - Inlining repository-root Markdown into the site (would duplicate source of truth).
 
 **`site_url`** is set in **`mkdocs.yml`** to **`https://sempervent.github.io/agent-llm-wiki-matrix/`** for published Pages builds; update it if the repo is renamed or Pages uses a custom domain.

@@ -12,8 +12,8 @@ This page is the **operator checklist** for campaigns: **run → validate artifa
 | **[campaign-publication-pdf.md](campaign-publication-pdf.md)** | Built-in **`alwm benchmark campaign pdf`** (Markdown → PDF + provenance JSON) |
 | **[verification.md](verification.md)** | `just ci`, `just validate-artifacts`, fallbacks |
 | **[campaign-walkthrough.md](campaign-walkthrough.md)** | Step-through on committed `examples/campaign_runs/` |
-| **[examples/campaign_result_packs/README.md](../../examples/campaign_result_packs/README.md)** | Example packs and compare-packs |
-| **[examples/campaign_compares/README.md](../../examples/campaign_compares/README.md)** | Campaign-vs-campaign compare (`campaign-compare.json`) |
+| **[examples/campaign_result_packs/README.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/examples/campaign_result_packs/README.md)** | Example packs and compare-packs |
+| **[examples/campaign_compares/README.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/examples/campaign_compares/README.md)** | Campaign-vs-campaign compare (`campaign-compare.json`) |
 
 ---
 
@@ -152,7 +152,7 @@ uv run alwm benchmark campaign compare \
 uv run alwm validate /tmp/campaign-compare/campaign-compare.json campaign_compare
 ```
 
-Committed example: **`examples/campaign_compares/minimal_offline_vs_multi_suite/`** — see **[examples/campaign_compares/README.md](../../examples/campaign_compares/README.md)**.
+Committed example: **`examples/campaign_compares/minimal_offline_vs_multi_suite/`** — see **[examples/campaign_compares/README.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/examples/campaign_compares/README.md)**.
 
 Details and highlights: **[benchmark-campaigns.md](benchmark-campaigns.md)** (comparing packs and comparing campaign directories).
 
@@ -283,8 +283,8 @@ Adds the same **`## At a glance`** + **`reader_interpretation`** JSON as pack co
 
 ## See also
 
-- **[README.md](../../README.md)** — milestone context, verification table, campaign CLI row.
-- **[AGENTS.md](../../AGENTS.md)** — contributor expectations, offline campaigns, validation.
+- **[README.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/README.md)** — milestone context, verification table, campaign CLI row.
+- **[AGENTS.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/AGENTS.md)** — contributor expectations, offline campaigns, validation.
 - **[verification.md](verification.md)** — `just ci` vs `validate-artifacts`.
 - **[benchmark-campaigns.md](benchmark-campaigns.md)** — authoritative CLI and output reference.
 - **[docs/wiki/benchmark-campaigns.md](../wiki/benchmark-campaigns.md)** — wiki index.
