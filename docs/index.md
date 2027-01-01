@@ -5,7 +5,7 @@
 !!! tip "Start here — compare benchmark runs"
     **[Compare benchmark runs](compare-benchmark-runs.md)** — problem statement, committed **synthetic/fixture** campaign packs, how to read scores and caveats, and the operator checklist (**run → validate → pack → compare → publish**).
 
-    **Smallest public pack:** [`examples/campaign_result_packs/minimal_offline/`](../examples/campaign_result_packs/minimal_offline/) (`INDEX.md` inside).
+    **Smallest public pack:** [`examples/campaign_result_packs/minimal_offline/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_result_packs/minimal_offline) (`INDEX.md` inside).
 
 ## Operator publication workflow
 

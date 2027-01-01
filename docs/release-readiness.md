@@ -1,6 +1,6 @@
 # Release readiness — v0.1.0
 
-**Latest shipped milestone (narrative):** **[v0.2.5](releases/v0.2.5.md)** ([CHANGELOG.md](../CHANGELOG.md) section **[0.2.5]**) — publication-quality **packs** and **compare** Markdown, **validation** ergonomics, **MkDocs** **Publication & reports** nav—**default CI remains offline**; live paths stay **opt-in**.
+**Latest shipped milestone (narrative):** **[v0.2.5](releases/v0.2.5.md)** ([CHANGELOG.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/CHANGELOG.md) section **[0.2.5]**) — publication-quality **packs** and **compare** Markdown, **validation** ergonomics, **MkDocs** **Publication & reports** nav—**default CI remains offline**; live paths stay **opt-in**.
 
 This document’s **tables** were originally framed for **v0.1.0**; they still describe **default vs partial vs opt-in** capabilities. For **milestone-specific** scope and verification, prefer **[docs/releases/v0.2.5.md](releases/v0.2.5.md)** and **[docs/workflows/verification.md](workflows/verification.md)**. Command-backed evidence lives in [docs/audits/release-readiness-audit.md](audits/release-readiness-audit.md). A finer-grained live snapshot is in [docs/audits/current-capability-status.md](audits/current-capability-status.md).
 
@@ -96,5 +96,5 @@ These are **supported combinations** for building and running v0.1.0 as document
 1. `just ci` passes on the release commit.
 2. `alwm version` prints `0.1.0`.
 3. `just compose-help` and `docker buildx bake --print` succeed (see audit).
-4. [CHANGELOG.md](../CHANGELOG.md) includes `[0.1.0]` with date.
+4. [CHANGELOG.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/CHANGELOG.md) includes `[0.1.0]` with date.
 5. `git tag -a v0.1.0` after merge to the intended revision.

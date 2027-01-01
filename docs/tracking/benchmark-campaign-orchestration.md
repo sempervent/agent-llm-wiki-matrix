@@ -34,8 +34,8 @@ Registration: `src/agent_llm_wiki_matrix/artifacts.py`.
 | [docs/workflows/benchmark-campaigns.md](../workflows/benchmark-campaigns.md) | How-to |
 | [docs/workflows/campaign-walkthrough.md](../workflows/campaign-walkthrough.md) | Committed-example walkthrough |
 | [docs/wiki/benchmark-campaigns.md](../wiki/benchmark-campaigns.md) | Wiki index |
-| [README.md](../../README.md) | Quick reference |
-| [AGENTS.md](../../AGENTS.md) | Contribution expectations for campaign changes |
+| [README.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/README.md) | Quick reference |
+| [AGENTS.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/AGENTS.md) | Contribution expectations for campaign changes |
 
 ## Change checklist
 

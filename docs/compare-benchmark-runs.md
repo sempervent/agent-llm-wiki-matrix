@@ -10,11 +10,11 @@
 
 | Artifact | Path in repo | What it shows |
 | --- | --- | --- |
-| **Single-run campaign** | [`examples/campaign_runs/minimal_offline/`](../examples/campaign_runs/minimal_offline/) | One suite, deterministic mock backend—smallest finished tree |
-| **Multi-suite campaign** | [`examples/campaign_runs/multi_suite/`](../examples/campaign_runs/multi_suite/) | Two suites; sweep spreads and mode-gap signals in summaries |
-| **Publication pack** | [`examples/campaign_result_packs/minimal_offline/`](../examples/campaign_result_packs/minimal_offline/) | Frozen bundle + [`INDEX.md`](../examples/campaign_result_packs/minimal_offline/INDEX.md) for reviewers |
-| **Pack-vs-pack compare** | [`examples/campaign_result_packs/compare_minimal_vs_multi/`](../examples/campaign_result_packs/compare_minimal_vs_multi/) | `pack-compare-report.md` — **At a glance** + **Analysis deltas** |
-| **Campaign-vs-campaign compare** | [`examples/campaign_compares/minimal_offline_vs_multi_suite/`](../examples/campaign_compares/minimal_offline_vs_multi_suite/) | `campaign-compare-report.md` without assembling packs first |
+| **Single-run campaign** | [`examples/campaign_runs/minimal_offline/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_runs/minimal_offline) | One suite, deterministic mock backend—smallest finished tree |
+| **Multi-suite campaign** | [`examples/campaign_runs/multi_suite/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_runs/multi_suite) | Two suites; sweep spreads and mode-gap signals in summaries |
+| **Publication pack** | [`examples/campaign_result_packs/minimal_offline/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_result_packs/minimal_offline) | Frozen bundle + [`INDEX.md`](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/examples/campaign_result_packs/minimal_offline/INDEX.md) for reviewers |
+| **Pack-vs-pack compare** | [`examples/campaign_result_packs/compare_minimal_vs_multi/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_result_packs/compare_minimal_vs_multi) | `pack-compare-report.md` — **At a glance** + **Analysis deltas** |
+| **Campaign-vs-campaign compare** | [`examples/campaign_compares/minimal_offline_vs_multi_suite/`](https://github.com/sempervent/agent-llm-wiki-matrix/tree/main/examples/campaign_compares/minimal_offline_vs_multi_suite) | `campaign-compare-report.md` without assembling packs first |
 
 Open **`campaign-summary.md`** and **`reports/campaign-report.md`** inside a run or pack for scores, fingerprint-axis interpretation, and **FT-*** failure tags. Compare reports call out when evidence is **weak** or campaigns are **not paired**—read **`## At a glance`** before treating deltas as causal.
 

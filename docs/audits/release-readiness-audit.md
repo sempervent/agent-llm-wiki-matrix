@@ -3,7 +3,7 @@
 **Last verified:** 2026-04-17  
 **Method:** Run project commands and read `pyproject.toml`, `Dockerfile`, `docker-compose.yml`, `docker-bake.hcl`, `src/agent_llm_wiki_matrix/`. This file is **evidence for tagging**, not a product roadmap.
 
-**Related:** [docs/release-readiness.md](../release-readiness.md) (summary), [CHANGELOG.md](../../CHANGELOG.md), [docs/releases/v0.1.0.md](../releases/v0.1.0.md).
+**Related:** [docs/release-readiness.md](../release-readiness.md) (summary), [CHANGELOG.md](https://github.com/sempervent/agent-llm-wiki-matrix/blob/main/CHANGELOG.md), [docs/releases/v0.1.0.md](../releases/v0.1.0.md).
 
 ---
 

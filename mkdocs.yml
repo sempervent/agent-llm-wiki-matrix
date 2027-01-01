@@ -16,10 +16,11 @@ site_dir: site
 
 strict: true
 
-# Repo markdown often links to ../../README.md, ../../examples/, ../../tests/ (valid on GitHub; not bundled under docs/).
+# Published pages link repo-root files at github.com blob/tree URLs so GitHub Pages
+# readers stay on working targets. Internal docs/ links remain relative.
 validation:
   links:
-    not_found: ignore
+    not_found: warn
   not_found: warn
 
 theme:
